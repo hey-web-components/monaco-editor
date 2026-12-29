@@ -2,16 +2,32 @@ import {LitElement, css, html, unsafeCSS} from 'lit';
 import {property} from 'lit/decorators.js';
 import {createRef, ref} from 'lit/directives/ref.js';
 import * as monaco from 'monaco-editor';
-import editorWorker from 'monaco-editor/editor/editor.worker?worker';
-import jsonWorker from 'monaco-editor/language/json/json.worker?worker';
-import cssWorker from 'monaco-editor/language/css/css.worker?worker';
-import htmlWorker from 'monaco-editor/language/html/html.worker?worker';
-import tsWorker from 'monaco-editor/language/typescript/ts.worker?worker';
+import editorWorkerUrl from 'monaco-editor/editor/editor.worker?worker&url';
+import jsonWorkerUrl from 'monaco-editor/language/json/json.worker?worker&url';
+import cssWorkerUrl from 'monaco-editor/language/css/css.worker?worker&url';
+import htmlWorkerUrl from 'monaco-editor/language/html/html.worker?worker&url';
+import tsWorkerUrl from 'monaco-editor/language/typescript/ts.worker?worker&url';
 import monacoCSS from '../node_modules/monaco-editor/min/vs/editor/editor.main.css?inline';
 
 export type EditorInstance =
   | monaco.editor.IStandaloneCodeEditor
   | monaco.editor.IStandaloneDiffEditor;
+
+function createWorker(workerUrl: string) {
+  const resolvedUrl = new URL(workerUrl, import.meta.url);
+  if (resolvedUrl.origin === location.origin) {
+    return new Worker(resolvedUrl, {type: 'module'});
+  }
+
+  const bootstrap = new Blob(
+    [
+      `import ${JSON.stringify(resolvedUrl.href)};\n` +
+        'URL.revokeObjectURL(import.meta.url);',
+    ],
+    {type: 'text/javascript'}
+  );
+  return new Worker(URL.createObjectURL(bootstrap), {type: 'module'});
+}
 
 const STYLES = [
   css`
@@ -103,18 +119,18 @@ export abstract class EditorBase<T extends EditorInstance> extends LitElement {
     self.MonacoEnvironment = {
       getWorker(_, label) {
         if (label === 'json') {
-          return new jsonWorker();
+          return createWorker(jsonWorkerUrl);
         }
         if (label === 'css' || label === 'scss' || label === 'less') {
-          return new cssWorker();
+          return createWorker(cssWorkerUrl);
         }
         if (label === 'html' || label === 'handlebars' || label === 'razor') {
-          return new htmlWorker();
+          return createWorker(htmlWorkerUrl);
         }
         if (label === 'typescript' || label === 'javascript') {
-          return new tsWorker();
+          return createWorker(tsWorkerUrl);
         }
-        return new editorWorker();
+        return createWorker(editorWorkerUrl);
       },
     };
   }
