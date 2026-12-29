@@ -14,7 +14,7 @@ export type EditorInstance =
   | monaco.editor.IStandaloneDiffEditor;
 
 function createWorker(workerUrl: string) {
-  const resolvedUrl = new URL(workerUrl, import.meta.url);
+  const resolvedUrl = new URL(workerUrl, document.baseURI);
   if (resolvedUrl.origin === location.origin) {
     return new Worker(resolvedUrl, {type: 'module'});
   }
