@@ -39,14 +39,6 @@ For diff editor:
 More details can be found from [demos and docs](https://hey-web-components.github.io/monaco-editor/).
 
 ### Notes
-* When using Vite, add the following into the Vite config:
-  ```js
-  {
-    optimizeDeps: {
-      exclude: ["@hey-web-components/monaco-editor"],
-    }
-  }
-  ```
 * For React:
   ```js
   import { MonacoEditor, MonacoDiffEditor } from '@hey-web-components/monaco-editor/react';
