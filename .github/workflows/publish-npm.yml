@@ -15,9 +15,9 @@ jobs:
       - run: npm ci
       - run: |
           if [ "${{ github.event.release.prerelease }}" = true ]; then
-            npm publish --access public --tag pre
+            npm stage publish --access public --tag pre
           else
-            npm publish --access public
+            npm stage publish --access public
           fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
