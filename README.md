@@ -22,6 +22,19 @@ import '@hey-web-components/monaco-editor';
 
 This `import` statement would define the custom elements automatically.
 
+### Import from a CDN
+
+The CDN import is supported starting with version 0.5.3:
+
+```html
+<script
+  type="module"
+  src="https://esm.sh/@hey-web-components/monaco-editor@^0.5.3/dist/index.js?bundle"
+></script>
+```
+
+This defines the custom elements automatically.
+
 ## How to use
 
 For standard editor:
